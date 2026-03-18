@@ -18,23 +18,24 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void dispose() {
     // bug 1
+    pass.dispose(); // Because need to defin pass to send data
     email.dispose();
     super.dispose();
   }
 
   void _login() {
-
-    // BUG 2 – 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Logged in (demo)')));
+    // BUG 2 –
 
     if (_formkey.currentState!.validate()) {
-
-      //  BUG 3 
-      Navigator.push(
+      //  BUG 3
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Logged in (demo)')));
+      // because need to show massage after check data and login
     }
   }
 
@@ -55,7 +56,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               children: [
-
                 const SizedBox(height: 30),
 
                 // Email
@@ -63,9 +63,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: email,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    // BUG 4 
+                    // BUG 4
                     if (value == null || value.isEmpty) {
                       return 'invalid email';
+                    }
+                    if (!value.contains('@gmail.com')) {
+                      return 'must email ending  "@gmail.com"';
                     }
                     return null;
                   },
@@ -82,10 +85,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: pass,
                   obscureText: obscure,
                   validator: (value) {
-                    // BUG 5 
+                    // BUG 5
                     if (value == null || value.isEmpty) {
-                      return 'invalid email';
+                      return 'invalid Passeord'; // invalid pass not email
                     }
+                    if (value.length < 6) {
+                      return 'must length least 6 character';                    }
                     return null;
                   },
                   decoration: InputDecoration(
